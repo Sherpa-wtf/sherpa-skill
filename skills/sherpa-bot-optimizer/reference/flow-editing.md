@@ -204,13 +204,33 @@ cambio no llega a producción hasta ese publish.
 
 ### `get_sales_agent_config`  — input: `{ draftId: string, flowKey?: string }`
 Devuelve la configuración ramo por ramo. Para cada ramo que cotiza:
-`attentionMode` (`automatica` o `manual`), `puedeSerAutomatica`, `quoteCompanies` (las aseguradoras
-seleccionadas), `aseguradorasDisponibles` (las que se pueden elegir para ese ramo), etiquetas y
-colaboradores asignados, `businessRules`, `additionalInstructions`, `datosAdicionales` (claves
-elegidas, cuándo se piden y datos propios) y `datosAdicionalesDisponibles` (el catálogo del ramo).
-Los ramos manuales traen etiquetas, colaboradores, instrucciones y su lista de datos. Al final vienen
-`etiquetasDisponibles` y `colaboradoresDisponibles`: de ahí salen los ids para editar.
-`flowKey` solo hace falta si el bot tiene más de un Agente de ventas (el error lo avisa).
+`attentionMode` (`automatica` o `manual`), `puedeSerAutomatica`, `quoteProvider` (el proveedor con el
+que cotiza: `MERCANTIL_ANDINA` o `WOKER`), `wokerCompanies` (las aseguradoras que consulta dentro de
+Woker), `proveedoresDisponibles` (los proveedores que puede usar el ramo, si la cuenta los tiene
+configurados y, en Woker, sus aseguradoras habilitadas), `conflictoProveedor` (solo si el ramo quedó
+mal, ver abajo), etiquetas y colaboradores asignados, `businessRules`, `additionalInstructions`,
+`datosAdicionales` (claves elegidas, cuándo se piden y datos propios) y `datosAdicionalesDisponibles`
+(el catálogo del ramo). Los ramos manuales traen etiquetas, colaboradores, instrucciones y su lista de
+datos. Al final vienen `proveedoresDeLaCuenta` (qué proveedores tiene configurados la cuenta; `null`
+si no se pudo verificar), `etiquetasDisponibles` y `colaboradoresDisponibles`: de ahí salen los ids
+para editar. `flowKey` solo hace falta si el bot tiene más de un Agente de ventas (el error lo avisa).
+
+#### Proveedor y aseguradoras: Mercantil Andina tiene dos caminos
+Cada ramo cotiza con **un solo proveedor**:
+- **Mercantil Andina directo** (`quoteProvider: "MERCANTIL_ANDINA"`): cotiza solo Mercantil, con el
+  código de productor del broker. No lleva aseguradoras de Woker.
+- **Woker** (`quoteProvider: "WOKER"`, solo Auto y Moto): cotiza todas las aseguradoras de
+  `wokerCompanies`. **Mercantil Andina también puede estar en esa lista**: ahí es una aseguradora más
+  dentro de Woker, no el proveedor.
+
+No son lo mismo: "que cotice también Mercantil" en un ramo que ya va por Woker es agregar
+`MERCANTIL_ANDINA` a `wokerCompanies`, **no** cambiar el proveedor. Pasar el proveedor a Mercantil
+directo deja de consultar todas las aseguradoras de Woker. Ante la duda, preguntale a la persona cuál
+de los dos quiere.
+
+Si un ramo trae `conflictoProveedor`, quedó con Mercantil directo y aseguradoras de Woker a la vez
+(algo que el panel no permite): el agente cotiza solo con Mercantil y las de Woker no se consultan.
+Contáselo a la persona y corregilo mandando `quoteProvider` con el proveedor que elija.
 
 ### `update_sales_agent_config`  — input: `{ draftId, ramo, flowKey?, ...cambios }`
 Cambia UN ramo por llamada; los demás no se tocan. Todos los cambios son opcionales y lo que se envía
@@ -218,8 +238,9 @@ Cambia UN ramo por llamada; los demás no se tocan. Todos los cambios son opcion
 
 | Campo | Qué cambia |
 |---|---|
-| `attentionMode` | `automatica` o `manual`. En automática el ramo necesita al menos una aseguradora habilitada. |
-| `quoteCompanies` | Códigos de las aseguradoras con las que cotiza (por ejemplo `MERCANTIL_ANDINA`; en Auto y Moto también las de Woker). Solo se aceptan las de `aseguradorasDisponibles`. |
+| `attentionMode` | `automatica` o `manual`. En automática el ramo necesita un proveedor que la cuenta tenga configurado. |
+| `quoteProvider` | `MERCANTIL_ANDINA` (directo) o `WOKER` (solo Auto y Moto). Elegir uno quita el otro. Solo se puede activar un proveedor que la cuenta tiene configurado (`proveedoresDeLaCuenta`). |
+| `wokerCompanies` | Aseguradoras que consulta Woker (puede incluir `MERCANTIL_ANDINA` como aseguradora de Woker). Solo las de `proveedoresDisponibles` → `WOKER` → `aseguradoras`. Si se manda sin `quoteProvider`, el ramo pasa a Woker; si se omite, quedan las que ya tenía. |
 | `labelIds` / `collaboratorIds` | Etiquetas y colaboradores a los que se deriva al terminar la cotización. Ids de `etiquetasDisponibles` y `colaboradoresDisponibles`. |
 | `businessRules` | Criterios para mostrar las cotizaciones (hasta 1000 caracteres). Vacío las quita. |
 | `additionalInstructions` | Contexto del ramo para el agente (hasta 10000 caracteres). |
@@ -232,31 +253,44 @@ Los ramos sin cotizador solo aceptan `labelIds`, `collaboratorIds`, `additionalI
 ```
 update_sales_agent_config({
   draftId: "<draftId>", ramo: "HOGAR",
-  attentionMode: "automatica", quoteCompanies: ["MERCANTIL_ANDINA"],
+  attentionMode: "automatica", quoteProvider: "MERCANTIL_ANDINA",
   additionalData: { keys: ["sumaContenido"], timing: "before" }
 })
+
+// Moto por Woker, con Mercantil Andina como una aseguradora más de Woker
+update_sales_agent_config({
+  draftId: "<draftId>", ramo: "MOTO",
+  quoteProvider: "WOKER", wokerCompanies: ["MERCANTIL_ANDINA", "ATM", "INTEGRITY"]
+})
 ```
+
+`quoteCompanies` ya no existe: si se manda, responde con error y no guarda nada.
 
 ### Cómo trabajarlo
 1. Leé la configuración (`get_sales_agent_config`) antes de proponer cambios, y mostrale a la persona
    lo que hay hoy del ramo en lenguaje llano.
 2. **GATE 1 (humano):** presentá los cambios del ramo ("Hogar pasa a automática con Mercantil Andina y
-   pide el valor del contenido antes de cotizar") y esperá la aprobación. Un ramo por vez.
+   pide el valor del contenido antes de cotizar") y esperá la aprobación. Un ramo por vez. Si el cambio
+   toca el proveedor, decí con claridad si Mercantil Andina queda como proveedor directo o como una
+   aseguradora dentro de Woker, y qué aseguradoras dejan de cotizar.
 3. Editá. Si la respuesta trae `notes` o `warnings`, **contáselos**: son cosas que el servidor hizo por
    su cuenta (por ejemplo, pasar un ramo a manual saca las aseguradoras seleccionadas y apaga la emisión
    automática) y la persona tiene que saberlo.
 4. Publicá con los dos pasos de la sección 3. Ese publish aplica todo el borrador.
 
 ### Lo que NO se puede hacer desde acá
-- **Conectar o desconectar aseguradoras:** las credenciales y la suscripción se manejan en el panel.
-  Desde el MCP solo se eligen, entre las ya habilitadas para el ramo, las que cotizan (`quoteCompanies`).
-  Una habilitada no significa que sus credenciales funcionen: eso no se verifica al guardar.
+- **Conectar o configurar un proveedor:** el código de productor de Mercantil, la clave de Woker y la
+  suscripción se manejan en el panel. Desde el MCP solo se elige el proveedor (si la cuenta ya lo tiene
+  configurado) y, en Woker, cuáles de las aseguradoras habilitadas cotizan. Si la cuenta no tiene el
+  proveedor, el error lo dice: mandá a la persona al panel, no lo esquives con el otro proveedor sin
+  preguntarle. Que esté configurado no garantiza que las credenciales funcionen.
 - **Modo híbrido:** está oculto en el producto; solo `automatica` y `manual`.
 - **Ramos con multicotizador propio** (el del broker): su modo y aseguradoras se cambian en el panel.
 - **Un bot sin Agente de ventas o sin su configuración inicial:** se crea una vez desde el panel.
 
 ### Errores
-Un pedido inválido (aseguradora no habilitada, etiqueta o colaborador que no existe, un dato adicional
-que el ramo no tiene, un texto demasiado largo) responde con error y **no guarda nada**: el mensaje
-trae la lista de opciones válidas. Corregí con esas opciones; no inventes ids ni códigos.
+Un pedido inválido (aseguradora no habilitada, proveedor que la cuenta no tiene configurado o que no
+se pudo verificar, etiqueta o colaborador que no existe, un dato adicional que el ramo no tiene, un
+texto demasiado largo) responde con error y **no guarda nada**: el mensaje trae la lista de opciones
+válidas. Corregí con esas opciones; no inventes ids ni códigos.
 Nunca pases ni pidas credenciales, claves ni códigos de productor.
