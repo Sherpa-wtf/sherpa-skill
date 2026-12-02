@@ -136,7 +136,9 @@ usuario", volvé acá en vez de improvisar el texto.
     salvo 3 keys limitadas (`saludoInicial`/`despedidaFinal`/`fueraDeHorario`). Ver `reference/flow-editing.md`.
   - Agente de ventas: `get_sales_agent_config` (lee la configuración ramo por ramo) y
     `update_sales_agent_config` (edita UN ramo del borrador). Son opcionales: si faltan, NO pares la
-    skill, solo se cae la edición del Agente de ventas. Ver `reference/flow-editing.md` §7.
+    skill, solo se cae la edición del Agente de ventas. Ojo: Mercantil Andina como proveedor directo
+    (`quoteProvider`) no es lo mismo que Mercantil Andina como aseguradora dentro de Woker
+    (`wokerCompanies`). Ver `reference/flow-editing.md` §7.
 - Si falta alguna tool de Chatwoot, la conexión está desactualizada (interno). PARAR.
 - Las tools de **métricas y rechazos** son la excepción: si faltan, NO pares — se cae el Modo B (o
   la parte que falte) y el resto funciona igual. Interno: la conexión es de una versión anterior.
