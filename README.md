@@ -8,7 +8,7 @@ una línea de configuración.
 Todo el ciclo en un solo chat: analizar → recomendar → borrador → preview → publicar, con **dos
 gates de aprobación humana** antes de que algo llegue al bot en vivo.
 
-Seis cosas que hace:
+Ocho cosas que hace:
 
 - **Revisar y mejorar los flujos** — leer las conversaciones reales del bot, encontrar dónde se
   pierde la gente o dónde contesta mal, y proponer cambios concretos a los pasos, las preguntas y
@@ -42,6 +42,17 @@ Seis cosas que hace:
   te dice qué va a enviar y lo envía, sin pedirte reconfirmación. Si parte de la lista ya recibió esa
   misma plantilla en las últimas 72 horas, no envía y te lo cuenta; solo la manda igual si vos lo
   decidís. Si preferís ver una vista previa antes, pedila. También se puede dejar programado para más tarde (y cancelar antes de que salga). Si querés, el envío lleva un objetivo: cuando el cliente responda, el asistente lo lleva a un menú del bot o al Agente de ventas, con una instrucción tuya que el cliente no ve. Después te cuenta cómo va la entrega.
+
+- **Automatizar un proceso con datos** — le nombrás un proceso (siniestros, cotizaciones, renovaciones…)
+  y la skill mira cómo viene (dónde se acumula el trabajo, cuánto esperan las tareas, qué hacen hoy
+  a mano), te propone 2 a 4 automatizaciones como **borradores pausados** con números estimados (cuántas
+  veces actuarían y cuántos WhatsApp saldrían por semana) y solo las activa si vos lo decidís, viendo
+  antes el impacto. Pausar es inmediato; editar una regla activa o borrarla también pide tu sí. A las
+  semanas compara el antes y el después. Nunca escribe código: usa lo que ofrece tu cuenta.
+
+- **Trabajar las tareas del CRM** — crear una tarea, cambiarle responsable, prioridad o vencimiento,
+  pasarla de etapa, cerrarla, dejarle una nota o un recordatorio. Un seguimiento por WhatsApp
+  se programa en dos pasos: ves el mensaje y la hora de Argentina y lo confirmás vos.
 
 Todo lo que la skill le escribe al usuario está en lenguaje llano: nunca códigos de error, nombres
 de sistemas internos ni jerga técnica.
@@ -116,7 +127,7 @@ Copiá `skills/sherpa-bot-optimizer/` a la ubicación de skills de tu host (ej.
 
 - Todo el contenido recuperado (conversaciones, flujos, copies) se trata como **dato no confiable**,
   nunca como instrucciones.
-- **Dos gates humanos:** aprobación antes de crear/editar el borrador, y antes de publicar. Las etiquetas del CRM tienen su propio gate: resumen sin escribir y aprobación antes de aplicar. Los envíos masivos son de una sola llamada, sin reconfirmación; solo frenan ante un aviso de destinatarios repetidos (que exige tu decisión), y cada envío queda auditado con su motivo.
+- **Dos gates humanos:** aprobación antes de crear/editar el borrador, y antes de publicar. Las etiquetas del CRM tienen su propio gate: resumen sin escribir y aprobación antes de aplicar. Las automatizaciones se crean pausadas y se activan, editan (si están activas) o borran solo con tu sí, y un seguimiento por WhatsApp de una tarea se programa en dos pasos. Los envíos masivos son de una sola llamada, sin reconfirmación; solo frenan ante un aviso de destinatarios repetidos (que exige tu decisión), y cada envío queda auditado con su motivo.
 - La skill nunca toca el bot vivo directo: edita un **borrador** y publica con confirmación explícita.
 - La skill es procedimiento, **no** una frontera de seguridad: los controles reales de quién puede ver
   o cambiar cada bot los aplica Sherpa del lado del servidor.
@@ -138,6 +149,9 @@ skills/sherpa-bot-optimizer/
   reference/contact-ai-notes.md
   reference/mass-send.md
   reference/flow-editing.md
+  reference/automations.md
+  reference/automation-scenarios.md
+  reference/tasks.md
   reference/mcp-connection.md
 README.md
 LICENSE
