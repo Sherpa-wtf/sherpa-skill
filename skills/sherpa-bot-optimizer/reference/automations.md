@@ -37,8 +37,8 @@ disponibles" de la tabla de Voz de SKILL.md.
 | `get_automation_plan({ automationId, date?, status?, beforeId? })` | Plan de WhatsApp del día de una regla: a quién, a qué hora y si salió, tuvo respuesta, se difirió o no salió. `date` AAAA-MM-DD; `status`: `scheduled`, `sent`, `replied`, `not_sent`, `deferred`, `uncertain` |
 | `get_automation_changes({ automationId })` | Quién la creó, cambió, activó, pausó o borró, cuándo, por qué canal y con qué motivo |
 | `get_stage_counts()` | Por tablero y etapa: tareas abiertas, cuántas llevan más de 24 h en la etapa y cuántas se cerraron en el mes. Sirve para dimensionar una regla antes de activarla |
-| `get_process_insights({ pipelineProcessId, sinceDays? })` | Por etapa de un proceso: abiertas, vencidas, entradas por semana, días de permanencia (promedio y mediana), cierres por semana y seguimientos y notas manuales por semana, más totales. `sinceDays` 1 a 365 (sin indicarlo, el CRM usa 28). **Es la base para decidir qué automatizar** |
-| `get_automation_outcomes({ automationId, windowDays? })` | Antes y después de activar una regla: cómo se movieron las tareas del proceso, ejecuciones (totales, exitosas, fallidas, salteadas) y, si manda WhatsApp, enviados, respondidos y tasa de respuesta. `windowDays` 1 a 365 (sin indicarlo, 21). Una regla que nunca se activó responde `never_activated` |
+| `get_process_insights({ pipelineProcessId, sinceDays? })` | Por etapa de un proceso: abiertas, vencidas, entradas por semana, días de permanencia (promedio y mediana), cierres por semana y seguimientos y notas manuales por semana, más totales. `sinceDays` 1 a 90 (sin indicarlo, el CRM usa 28). **Es la base para decidir qué automatizar** |
+| `get_automation_outcomes({ automationId, windowDays? })` | Antes y después de activar una regla, sobre **el proceso**: `before` y `after`, cada uno con `from`, `to`, `days` (los días realmente medidos), `truncated` (la ventana de después es más corta que la pedida) y cuatro tasas por semana (`entries_per_week`, `closed_per_week`, `manual_follow_ups_per_week`, `manual_notes_per_week`); más `activated_at`. **No trae diferencia calculada, ejecuciones ni respuestas de WhatsApp**: la diferencia la calculás vos y lo de la regla sale de `list_automation_runs` y `get_automation_plan`. Con menos de un día medido las tasas vienen vacías (`null`). `windowDays` 1 a 90 (sin indicarlo, 21). Una regla que nunca se activó responde `never_activated` |
 | `list_automation_templates()` / `get_automation_template({ templateId, includeReadiness? })` | Plantillas de regla que ofrece el CRM (punto de partida, no quedan activas). Con `includeReadiness: true` dice qué le falta a la cuenta para usarla (bandejas, etapas) |
 | `list_tasks`, `get_task`, `list_task_follow_ups` | Tareas y seguimientos: ver `reference/tasks.md`. Acá se usan para dimensionar |
 
@@ -229,8 +229,11 @@ Cuando una regla quedó activa, **sugerí volver a mirar en 2 o 3 semanas** ("si
 semanas miramos si movió los números"). Cuando el usuario vuelve (o pregunta "¿sirvió?"):
 
 ```
- 1. get_automation_outcomes({ automationId, windowDays? })   → antes vs. después (windowDays: los
-                                                               días a comparar; sin indicarlo, 21)
+ 1. get_automation_outcomes({ automationId, windowDays? })   → antes vs. después de las tasas del
+                                                               proceso (entradas, cierres, trabajo
+                                                               manual por semana); la diferencia la
+                                                               calculás vos (windowDays: 1 a 90;
+                                                               sin indicarlo, 21)
  2. list_automation_runs({ automationId, sinceDays: 7 })     → qué hizo la última semana y si
                                                                hubo fallas
  3. get_automation_plan (si manda WhatsApp)                  → cómo viene la entrega y las respuestas
@@ -241,6 +244,10 @@ semanas miramos si movió los números"). Cuando el usuario vuelve (o pregunta "
   no hay nada para comparar") y preguntá si quiere activarla.
 - **Poco tiempo medido**: si la ventana de "después" es más corta que la pedida (la activaron hace
   pocos días), decí cuántos días se midieron y que es temprano para concluir.
+- **Qué mide y qué no**: el antes y después es del proceso (menos trabajo manual, más cierres), no
+  de la regla. Cuántas veces corrió, con qué resultado y cuántos WhatsApp respondieron salen de
+  `list_automation_runs` y `get_automation_plan`; si querés contar una tasa de respuesta, combiná
+  esos dos y decí de dónde sale cada número.
 - **Antes/después no es causa y efecto**: puede haber cambiado la temporada, el equipo o el volumen.
   Contalo como "se movió así desde que la activaste", no como "la regla logró".
 - Si las ejecuciones fallan o se saltean mucho, leé `get_automation_run` de un caso para entender el

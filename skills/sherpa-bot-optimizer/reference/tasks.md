@@ -32,12 +32,12 @@ disponibles" de la tabla de Voz de SKILL.md.
 | `create_task({ title, description?, contactId?, inboxId?, accountPipelineId?, stageId?, priority?, assigneeId?, teamId?, dueOn?, internal?, watcherIds?, reminder? })` | Crea una tarea. Solo el título es obligatorio | `internal: true` = sin contacto. `dueOn` AAAA-MM-DD. `reminder` = `{ text, remindAt }` (ISO con zona). Devuelve la tarea con su `lockVersion` |
 | `update_task({ taskId, changes, lockVersion? })` | Cambia título, descripción, prioridad, responsable (`assigneeId`), equipo (`teamId`), vencimiento (`dueOn`) y seguidores (`watcherIds`) | Solo cambia lo que va en `changes`. `null` en `assigneeId`, `teamId`, `dueOn` o `description` lo saca. `watcherIds` reemplaza la lista. Etapa y cierre tienen sus propias tools |
 | `move_task({ taskId, targetStageId, reason?, lockVersion? })` | Pasa la tarea a otra etapa de su proceso | Tiene freno por tarea (ver "Límites") |
-| `close_task({ taskId, targetStageId, outcomeCode?, note?, lockVersion? })` | Cierra la tarea pasándola a una etapa terminal, con un resultado del cierre y una nota opcionales | Mismo freno que mover (cuentan juntas) |
+| `close_task({ taskId, targetStageId, outcomeCode, note?, lockVersion? })` | Cierra la tarea pasándola a una etapa terminal, con el resultado del cierre (**obligatorio**) y una nota opcional | Mismo freno que mover (cuentan juntas) |
 | `add_task_note({ taskId, body, lockVersion? })` | Nota interna: la ve el equipo, no el cliente | Hasta 5000 caracteres |
 | `create_task_reminder({ taskId, text, remindAt, lockVersion? })` | Recordatorio para que alguien vuelva a mirar la tarea en una fecha y hora. **Avisa al equipo, no le escribe al cliente** | `remindAt` ISO con zona |
 | `complete_task_reminder({ taskId, reminderId, note?, lockVersion? })` | Marca un recordatorio como hecho | |
-| `reschedule_task_reminder({ taskId, reminderId, remindAt, reason?, note?, lockVersion? })` | Cambia la fecha y hora de un recordatorio | |
-| `cancel_task_reminder({ taskId, reminderId, reason?, lockVersion? })` | Cancela un recordatorio pendiente | |
+| `reschedule_task_reminder({ taskId, reminderId, remindAt, reason, note?, lockVersion? })` | Cambia la fecha y hora de un recordatorio | |
+| `cancel_task_reminder({ taskId, reminderId, reason, lockVersion? })` | Cancela un recordatorio pendiente | |
 | `cancel_task_follow_up({ taskId, followUpId, lockVersion })` | Cancela un seguimiento de WhatsApp programado, de un solo paso: si todavía no salió, no sale | `lockVersion` es la **del seguimiento** (de `list_task_follow_ups`), no la de la tarea. No se puede deshacer; para reprogramar hay que crear otro. Nunca la frena la cuota ni el interruptor |
 | `prepare_task_follow_up({ taskId, followUp })` | Paso 1 de programar un seguimiento por WhatsApp. Solo lee y revisa: devuelve `preview` (mensaje, plantilla, cuándo sale, también en hora de Argentina), `summary`, `confirmationToken` y `expiresAt` (15 minutos) | Ver "Seguimiento por WhatsApp" |
 | `confirm_task_follow_up({ taskId, confirmationToken, followUp })` | Paso 2: programa el mensaje. Exige el token del paso 1 y el **mismo** `followUp` | Repetir la confirmación con el mismo token no duplica el envío |
@@ -123,8 +123,10 @@ primero se muestra, después se confirma.
   `cancel_task_follow_up` (con la `lockVersion` del seguimiento). Cancelar es de un paso y se hace
   cuando el usuario lo pide; avisale que no se puede deshacer y que para reprogramar se crea otro.
 - Un cliente puede recibir un máximo diario de WhatsApp automáticos sumando todos los orígenes
-  (reglas, seguimientos y envíos masivos). Si el CRM lo rechaza por ese tope, no insistas con el
-  mismo día: proponé otro.
+  (reglas, seguimientos y envíos masivos). **Ese tope se aplica al enviar, no al programar**: el CRM
+  acepta el seguimiento igual y, si ese día el cliente ya llegó al máximo, pasa el envío al próximo
+  día hábil y lo deja en el seguimiento como `dispatchDeferredReason: contact_daily_limit`
+  (`list_task_follow_ups`). Si lo ves, no es una falla: avisale al usuario que sale otro día.
 - Si `confirm_task_follow_up` responde `TASK_FOLLOW_UP_CONFIRMATION_EXPIRED`, `_CHANGED` o `_INVALID`
   (venció el plazo de 15 minutos, la tarea o el mensaje cambiaron), no se programó nada: volvés al
   paso 3 y preguntás de nuevo.
@@ -137,7 +139,9 @@ primero se muestra, después se confirma.
 | `stale_version` (alguien modificó la tarea mientras tanto) | Releé con `get_task`, mirá qué cambió, comprobá que tu cambio sigue teniendo sentido y reintentá **una** vez con la `lockVersion` nueva. Si vuelve a fallar, contáselo |
 | `expected_version_required`, `invalid_if_match` | Falta o no corresponde la versión: leé la tarea con `get_task` y mandá su `lockVersion` |
 | `write_channel_not_allowed` | Esa acción no se puede hacer desde acá en esta cuenta (o solo desde la pantalla). No se cambió nada |
-| `daily_contact_limit_reached` / `contact_daily_limit_reached` (y los 429 de tope de WhatsApp por contacto o cuenta) | El cliente ya recibió hoy el máximo de mensajes automáticos. Proponé otro día; no reintentes |
+| Seguimiento con `dispatch_deferred_reason: contact_daily_limit` (no es un error: programar anduvo) | El cliente ya recibió hoy el máximo de mensajes automáticos; el CRM lo pasó al próximo día hábil. Contáselo; si el usuario prefiere otro día, cancelá y creá otro. Otros motivos de demora (`quota_*`) se cuentan igual: sale más tarde |
+| `stale_follow_up` (412) | El seguimiento cambió (ya salió o lo cancelaron): releé `list_task_follow_ups` y usá su `lockVersion` |
+| `follow_up_inbox_not_meta`, `follow_up_work_item_closed`, `follow_ups_not_available`, `manual_follow_ups_disabled` | No se programó nada: la bandeja no es WhatsApp oficial, la tarea está cerrada o la cuenta no tiene seguimientos. Contáselo, no insistas |
 | `MCP_RATE_LIMITED` (tope de cambios por hora o por día de la cuenta) | No reintentes en bucle; esperá `retryAfterSeconds` o avisá que sigue más tarde. En trabajos grandes, agrupá y avisá antes |
 | `CRM_TASKS_UNAVAILABLE` | "No existe esa tarea" **o** la cuenta no tiene Tareas habilitadas. Si `list_tasks` general también falla así, parar |
 | `CRM_FORBIDDEN` | El usuario no tiene permiso para esa tarea o acción. No reintentes |
