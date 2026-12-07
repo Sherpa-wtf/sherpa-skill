@@ -42,6 +42,7 @@ Voz. Un mensaje a una sola persona no es un envío masivo.
 | `get_mass_send_status({ massSendId, deliveryStatus?, skip?, limit? })` | Estado, contadores y entregas por destinatario | No |
 | `list_scheduled_mass_sends({ botId?, accountId? })` | Envíos programados de la cuenta, el más próximo primero | No |
 | `cancel_scheduled_mass_send({ massSendId, accountId? })` | Cancela un envío programado antes de que salga. Es definitivo | Sí, cancela |
+| `prepare_template_image_upload({ botId, templateId })` | Prepara el cambio de la imagen del encabezado de una plantilla aprobada: crea un permiso de subida de un solo uso (10 minutos) y devuelve `uploadUrl`, `uploadToken`, `expiresAt`, `maxBytes`, `allowedMimeTypes` y `curlCommand`. No recibe la imagen. Ver "Cambiar la imagen de la plantilla" | Permiso de subida; la subida cambia la plantilla |
 
 Reglas del servidor: hasta **500 destinatarios por envío** desde el asistente; la audiencia puede combinar varias fuentes (los contactos repetidos entre fuentes cuentan una sola vez); en la V1 solo se aceptan variables numeradas del cuerpo de la plantilla (no del
 encabezado ni de los botones); `build_audience` y `send_mass_send` (o la vista previa `prepare_mass_send`) se
@@ -98,8 +99,10 @@ sin pedir otra aprobación. Aclará lo que le importa:
 - **Variables:** los huecos que se completan por persona (nombre, vencimiento, etc.). Explicalos con
   un ejemplo del texto.
 - **Imagen, video o documento en el encabezado:** si la plantilla lo exige y falta el archivo en
-  Sherpa (`hasMissingHeaderMediaUrl`), no se puede enviar: pedile que lo cargue desde su panel de
-  Sherpa y retomá. Si la plantilla usa variables fuera del cuerpo (encabezado o botones), tampoco se
+  Sherpa (`hasMissingHeaderMediaUrl`), no se puede enviar así. Si es una imagen (`headerFormat`
+  IMAGE) y la persona tiene el archivo, se puede cargar desde acá (ver "Cambiar la imagen de la
+  plantilla"); si es un video o un documento, pedile que lo cargue desde su panel de Sherpa y
+  retomá. Si la plantilla usa variables fuera del cuerpo (encabezado o botones), tampoco se
   puede enviar desde acá: ofrecé otra plantilla o hacerlo desde la web.
 - Si no hay plantillas aprobadas, decíselo y sugerí crear una desde su panel de Sherpa.
 
@@ -299,6 +302,55 @@ causa:
 Volvé a listar los destinos y elegí uno válido con la persona. Si la persona pidió el objetivo, no
 lo mandes sin él por tu cuenta: preguntale si lo envía sin objetivo. En una tarea programada sin
 persona, no envíes y reportalo. Fila "Envío masivo: el objetivo no se pudo usar" de la tabla de Voz.
+
+## Cambiar la imagen de la plantilla
+
+Cuando la persona pide mandar una plantilla "con esta imagen", o cambiarle la imagen a una
+plantilla, se reemplaza la imagen del encabezado guardada en Sherpa. WhatsApp no vuelve a revisar
+la plantilla: sigue aprobada y el envío sale como siempre. Solo vale para plantillas aprobadas con
+encabezado de imagen (`headerFormat` IMAGE en `list_meta_templates`); con video, documento o sin
+encabezado no se puede.
+
+**Lo que hay que saber antes de cambiarla:**
+- La imagen nueva **reemplaza** a la anterior en todos los envíos futuros de esa plantilla, también
+  en los programados que todavía no salieron. No es una imagen solo para este envío. Decíselo a la
+  persona en el mismo mensaje en que avisás el cambio (fila "Imagen de plantilla: antes de
+  cambiarla" de la tabla de Voz); no hace falta esperar un "sí" si el pedido es claro.
+- La subida la hace la computadora, no el modelo: la imagen nunca va como argumento de una tool.
+  Hace falta una terminal con acceso al archivo (Claude Code, Codex o similar). **Sin terminal, no
+  hay subida desde acá**: no le muestres a la persona el comando ni el token (es una credencial y la
+  regla de no mostrar código es absoluta); usá la fila "Imagen de plantilla: sin terminal" y seguí
+  con el envío cuando la haya cambiado desde el panel.
+- `uploadToken` es una credencial de un solo uso: no lo escribas en el chat, en `reason` ni en
+  notas.
+
+### Procedimiento
+
+1. **Identificá la plantilla y el archivo.** La plantilla sale de `list_meta_templates` (su `id` es
+   el `templateId`). El archivo es la ruta que dio la persona. Antes de pedir el permiso, comprobá
+   en la terminal que el archivo existe, que es JPG o PNG y que pesa hasta 5 MB; si no, fila
+   "Imagen de plantilla: el archivo no es JPG o PNG" y no pidas nada.
+2. **Avisá el cambio** en una línea (fila "Imagen de plantilla: antes de cambiarla").
+3. **`prepare_template_image_upload({ botId, templateId })`.** Si falla porque la plantilla no tiene
+   encabezado de imagen o no está aprobada, no se creó nada: fila correspondiente de la tabla de
+   Voz.
+4. **Ejecutá `curlCommand`** en la terminal, reemplazando `<RUTA_DE_LA_IMAGEN>` por la ruta del
+   archivo (entre comillas si tiene espacios). No cambies el resto del comando. Hacelo antes de
+   `expiresAt` (10 minutos).
+5. **Interpretá la respuesta** de la subida (JSON):
+   - `success: true` con `status: "APPROVED"`: la imagen quedó cambiada. Fila "Imagen de plantilla:
+     cambiada".
+   - 413 (`TEMPLATE_IMAGE_UPLOAD_TOO_LARGE`) o 415 (`TEMPLATE_IMAGE_UPLOAD_UNSUPPORTED_TYPE`): el
+     archivo no sirve, la plantilla no cambió y el permiso sigue valiendo hasta `expiresAt`. Con
+     otro archivo, repetí el paso 4 con el mismo comando.
+   - 410 (`TEMPLATE_IMAGE_UPLOAD_TOKEN_INVALID`): el permiso venció o ya se usó. Pedí uno nuevo
+     (paso 3) **una sola vez**; si vuelve a fallar, fila "Imagen de plantilla: la subida falló".
+   - 409 (`TEMPLATE_IMAGE_UPLOAD_NOT_APPROVED`): la plantilla dejó de estar aprobada entre el
+     permiso y la subida; nada cambió. Fila "no tiene encabezado de imagen o no está aprobada".
+   - Cualquier otro error o sin respuesta: la plantilla quedó con la imagen anterior. No reintentes
+     en bucle: fila "Imagen de plantilla: la subida falló".
+6. **Seguí con el envío** como siempre (`build_audience` → `send_mass_send`, con la misma
+   plantilla). No hace falta nada más para que use la imagen nueva.
 
 ## Vista previa opcional
 
