@@ -42,6 +42,7 @@ Combinaciones que el CRM rechaza (evitalas al armar; el motivo viene en castella
 - Un WhatsApp planificado no entra dentro de una bifurcación.
 - El disparador por acumulación solo admite avisos internos.
 - Con el disparador de tarea cerrada no se puede mover, asignar, poner recordatorio ni cambiar prioridad.
+  Lo que sí se puede es **crear una tarea** (paso create_task): una regla «se cierra una tarea» puede dejar armada la siguiente (probado de punta a punta).
 - Máximo 50 reglas activas por cuenta; los mensajes automáticos de WhatsApp tienen un tope diario por contacto.
 
 **Cómo elegir el umbral de tiempo** (heurística, mostrala como tal): partí de la mediana de
