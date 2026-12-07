@@ -10,7 +10,7 @@ ofrecé lo más cercano.
 
 ## Qué se puede armar (referencia interna)
 
-Las reglas se disparan por lo que le pasa a **la tarea** (un trabajo del tablero), no por el calendario.
+Las reglas se disparan por lo que le pasa a **la tarea** (un trabajo del tablero) o por **su fecha de vencimiento**; no hay disparadores por otras fechas del calendario (por ejemplo la de una póliza que no esté en la tarea).
 
 | Disparador (tipo) | Cuándo se cumple |
 |---|---|
@@ -19,6 +19,7 @@ Las reglas se disparan por lo que le pasa a **la tarea** (un trabajo del tablero
 | `stage_threshold` | En una etapa se acumulan N tareas. **Solo admite avisos internos** (aviso en el CRM o por correo), no actúa sobre una tarea |
 | `task_created` / `task_closed` / `assignee_changed` | Se crea, se cierra (con un resultado opcional) o cambia de responsable |
 | `no_reply` | El cliente no respondió en un tiempo (hasta 168 horas = 7 días) |
+| `task_due_approaching` | Faltan N días (0 a 90) para el vencimiento de la tarea, con etapa opcional. Una sola vez por tarea y fecha; solo tareas abiertas, con fecha y no vencidas. WhatsApp solo inmediato |
 | `customer_replied` | El cliente respondió (puede cortar las esperas de otras reglas de la tarea) |
 | `label_added` | La conversación de origen recibe una etiqueta |
 | `inspection_step_duration` | La tarea lleva un tiempo en un paso de la inspección (datos, documentos, fotos del vehículo o pago). Solo existe en tableros con la etapa de inspección en curso (el de ventas) |
@@ -93,20 +94,34 @@ que el usuario lo ajuste.
 
 **Dolor**: se vencen pólizas porque nadie contactó a tiempo.
 
-- **Datos a leer**: cómo se cargan las renovaciones hoy (¿son tareas en un proceso? ¿en qué etapa
-  entran?), `get_process_insights` de ese proceso, `list_tasks` con vencimiento (`dueOn`) próximo.
-- **Qué NO se puede**: disparar "X días antes del vencimiento de la póliza", porque no hay un
-  disparador por fecha de calendario. Decilo en llano antes de proponer nada.
-- **Camino más cercano, según cómo lleve las renovaciones**:
-  1. Si las renovaciones **entran como tareas** a una etapa (por ejemplo «Por renovar»): una regla que,
-     al entrar la tarea (creada o cambiada de etapa), cree una tarea o un recordatorio a N días y
-     un WhatsApp a ese cliente. El plazo cuenta desde que entra la tarea, no desde el vencimiento real.
-  2. Si las renovaciones se manejan por lista o planilla: un **envío masivo** a los clientes que
-     vencen (Modo D, `reference/mass-send.md`), que no depende de este modo.
-  3. Para clientes puntuales: crear tareas a mano con vencimiento (`create_task` con `dueOn`).
-- **Números a mostrar**: tareas por renovar hoy, WhatsApp por semana si usa el camino 1.
-- **Decisión del usuario**: con cuánta anticipación se carga la tarea a la etapa y qué se hace al entrar.
-- **Alcance**: **parcial** (sin disparador por fecha de póliza).
+- **Datos a leer**: cómo se cargan las renovaciones hoy (¿son tareas en un proceso, con fecha de
+  vencimiento (`dueOn`)? ¿en qué etapa están?), `get_process_insights` de ese proceso, `list_tasks`
+  con vencimiento próximo y cuántas ya están dentro del plazo que se piensa elegir.
+- **Qué se puede**: el disparador `task_due_approaching` («N días antes del vencimiento de la tarea»,
+  `days_before` de 0 a 90, etapa opcional). Mira la **fecha de vencimiento de la tarea**, no la
+  fecha de la póliza: si las renovaciones se cargan como tareas con el vencimiento puesto en la
+  fecha de la póliza, alcanza.
+- **Cómo funciona (para que no prometas de más)**: actúa una sola vez por tarea y por fecha, el día
+  en que faltan los días elegidos (el día cuenta en el horario de la bandeja). Solo sobre tareas
+  **abiertas, con fecha y todavía no vencidas**: una tarea cerrada, sin fecha o ya vencida no
+  dispara. Si la fecha cambia, la regla se vuelve a armar para la fecha nueva. Al activarla, las
+  tareas que ya están dentro del plazo salen enseguida (`preview_automation` te dice cuántas).
+  El WhatsApp sale en el momento (no en el plan diario).
+- **Borrador a proponer**: disparador a 30 días (o los que el usuario elija) del vencimiento, sobre
+  el proceso de renovaciones (con una etapa si solo quiere las que están ahí) → **crear una tarea**
+  «Contactar para renovar» para el responsable y, si el catálogo lo ofrece, un **WhatsApp con
+  plantilla aprobada** al cliente; opcional un segundo aviso más cerca (otra regla, por ejemplo a 7
+  días) o un recordatorio.
+- **Números a mostrar**: tareas dentro del plazo hoy (salen al activar), tareas nuevas por semana
+  (la estimación es aproximada), WhatsApp por semana y por contacto. Si hay muchas dentro del plazo
+  hoy, avisá que salen todas juntas al activar y proponé un plazo menor.
+- **Decisión del usuario**: con cuántos días de anticipación (uno o varios avisos), si la tarea de
+  seguimiento es para una persona fija o para el responsable, y la plantilla.
+- **Límites**: si las renovaciones se manejan por lista o planilla (sin tareas con fecha), el camino
+  es un **envío masivo** a los clientes que vencen (Modo D, `reference/mass-send.md`). Una tarea
+  creada por otra automatización no vuelve a disparar esta regla (evita cadenas). Si la fecha de la
+  tarea no es la de la póliza, decilo antes de armar.
+- **Alcance**: **posible de punta a punta** (la tarea de seguimiento se crea una sola vez por vencimiento; probado con tareas a 10, 30 y 45 días, una vencida y una sin fecha, con un aviso a 30).
 
 ## 4. Cotizaciones: seguimiento si no responden
 

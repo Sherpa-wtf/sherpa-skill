@@ -162,10 +162,12 @@ se mira antes de proponer. Nada de recetas genéricas: cada propuesta lleva núm
 ### Qué queda afuera (interno: decilo siempre que aplique)
 
 - Lo que el catálogo de la cuenta no ofrece. No lo simules con otro paso parecido sin avisar.
-- Disparadores por fecha de calendario (por ejemplo "X días antes del vencimiento de una póliza"):
-  hoy las reglas se disparan por lo que le pasa a la tarea (entra o cambia de etapa, lleva tiempo
-  en una etapa, se crea o cierra, cambia de responsable, el cliente no responde o responde, recibe
-  una etiqueta). Ver `reference/automation-scenarios.md` para el camino más cercano en cada caso.
+- Disparadores por otras fechas del calendario (por ejemplo la de una póliza que no está cargada en
+  la tarea): las reglas se disparan por lo que le pasa a la tarea (entra o cambia de etapa, lleva
+  tiempo en una etapa, se crea o cierra, cambia de responsable, el cliente no responde o responde,
+  recibe una etiqueta) o por **faltar N días para el vencimiento de la tarea** (`task_due_approaching`,
+  solo tareas abiertas con fecha y no vencidas). Ver `reference/automation-scenarios.md` para el
+  camino en cada caso.
 - Textos libres de WhatsApp: solo plantillas aprobadas.
 - Una regla no cambia de proceso una vez creada: para otro proceso, otra regla.
 
