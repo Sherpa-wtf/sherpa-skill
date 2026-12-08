@@ -53,6 +53,11 @@ disponibles" de la tabla de Voz de SKILL.md.
 | `prepare_automation_deletion({ automationId })` | Paso 1 de borrar: solo lee. Devuelve nombre, `lockVersion`, `impactToken` y qué hay pendiente (ejecuciones, series de recordatorios, envíos) más el tamaño del historial |
 | `delete_automation({ automationId, impactToken, lockVersion, confirmationName?, reason? })` | Paso 2 de borrar. **No se puede deshacer.** Usa el `impactToken` y la `lockVersion` del paso 1; si había pendientes exige además el nombre exacto de la regla en `confirmationName` |
 
+El paso **crear una tarea** (`create_task`) exige `title` y `assignee`: `{ "mode": "same" }` (el mismo
+responsable de la tarea que disparó), `{ "mode": "none" }` (sin responsable) o
+`{ "mode": "user", "user_id": <id del CRM> }`. Opcionales: `stage_key`, `priority`, `due_in_days` (0 a 365)
+y `description`. Si falta el responsable, preguntá a quién se le asigna antes de crear el borrador.
+
 ### Cambios sobre una regla en marcha (dos pasos con una persona, salvo pausar)
 
 | Tool | Qué hace |
