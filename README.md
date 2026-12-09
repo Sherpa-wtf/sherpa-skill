@@ -8,7 +8,7 @@ una línea de configuración.
 Todo el ciclo en un solo chat: analizar → recomendar → borrador → preview → publicar, con **dos
 gates de aprobación humana** antes de que algo llegue al bot en vivo.
 
-Ocho cosas que hace:
+Nueve cosas que hace:
 
 - **Revisar y mejorar los flujos** — leer las conversaciones reales del bot, encontrar dónde se
   pierde la gente o dónde contesta mal, y proponer cambios concretos a los pasos, las preguntas y
@@ -53,6 +53,13 @@ Ocho cosas que hace:
 - **Trabajar las tareas del CRM** — crear una tarea, cambiarle responsable, prioridad o vencimiento,
   pasarla de etapa, cerrarla, dejarle una nota o un recordatorio. Un seguimiento por WhatsApp
   se programa en dos pasos: ves el mensaje y la hora de Argentina y lo confirmás vos.
+
+- **Revisar las mejoras sugeridas** (plan Elite) — Sherpa prepara cambios chicos a los flujos o a la
+  voz y tono a partir de conversaciones reales y los prueba en simulación. La skill te cuenta cada
+  una en tres partes (qué pasó, qué cambia, cómo se probó) y la acepta a un borrador, la edita o la
+  descarta. **Publicarla** (que cambia el bot en vivo y crea una versión nueva) exige tu sí explícito
+  a publicar, y te dice cómo volver a la versión anterior desde el Historial. También puede pedirle a
+  Sherpa que revise de nuevo un bot (con un tope diario).
 
 Todo lo que la skill le escribe al usuario está en lenguaje llano: nunca códigos de error, nombres
 de sistemas internos ni jerga técnica.
