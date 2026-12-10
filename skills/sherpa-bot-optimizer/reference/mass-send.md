@@ -37,8 +37,8 @@ Voz. Un mensaje a una sola persona no es un envío masivo.
 | `list_audiences({ botId?, skip?, limit? })` | Audiencias guardadas de la cuenta (id, nombre, tamaño). Nunca devuelve los contactos | No |
 | `build_audience({ botId, name, labels?, contactIds?, existingAudienceIds?, rows?, excludeContactIds? })` | Arma la audiencia desde una o varias fuentes combinables (hace falta al menos una). Devuelve `draftId`, `audienceId`, `version`, `fingerprint`, `estimatedTotal`, `limit`, `exceedsLimit`, `variableFields` y `sources` (qué aportó cada fuente y cuántos duplicados se descontaron). No envía nada | Audiencia, no mensajes |
 | `list_mass_send_objective_options({ botId })` | Destinos que se pueden elegir como objetivo del envío: `menus` (cada uno con `flowKey`, `flowName` y `type`), `agents` (hoy, el Agente de ventas: `agente_ventas`), `aiActive`, `autopilot` e `instructionMaxChars`. Ver "Objetivo del envío" | No |
-| `send_mass_send({ botId, draftId, audienceId, version, fingerprint, metaTemplateId, variableMapping, reason, campaignName?, labels?, scheduledAt?, objective?, allowDuplicate? })` | **Único camino para enviar.** Verifica y envía en UNA llamada (o lo programa si hay `scheduledAt`). Sin token. **No se puede deshacer.** Deja registro de auditoría con el `reason` | Sí, envía |
-| `prepare_mass_send({ botId, draftId, audienceId, version, fingerprint, metaTemplateId, variableMapping, campaignName?, labels?, scheduledAt?, objective? })` | **Vista previa opcional.** Solo muestra qué se enviaría (plantilla, total, hasta 3 mensajes armados, costo y el objetivo, si hay). No envía ni programa nada y no devuelve token: después no hay nada que confirmar con esta tool | Borrador, no mensajes |
+| `send_mass_send({ botId, draftId, audienceId, version, fingerprint, metaTemplateId, variableMapping, isCobranza, reason, campaignName?, labels?, scheduledAt?, objective?, allowDuplicate? })` | **Único camino para enviar.** Verifica y envía en UNA llamada (o lo programa si hay `scheduledAt`). Sin token. **No se puede deshacer.** Deja registro de auditoría con el `reason` | Sí, envía |
+| `prepare_mass_send({ botId, draftId, audienceId, version, fingerprint, metaTemplateId, variableMapping, isCobranza, campaignName?, labels?, scheduledAt?, objective? })` | **Vista previa opcional.** Solo muestra qué se enviaría (plantilla, total, hasta 3 mensajes armados, costo y el objetivo, si hay). No envía ni programa nada y no devuelve token: después no hay nada que confirmar con esta tool | Borrador, no mensajes |
 | `get_mass_send_status({ massSendId, deliveryStatus?, skip?, limit? })` | Estado, contadores y entregas por destinatario | No |
 | `list_scheduled_mass_sends({ botId?, accountId? })` | Envíos programados de la cuenta, el más próximo primero | No |
 | `cancel_scheduled_mass_send({ massSendId, accountId? })` | Cancela un envío programado antes de que salga. Es definitivo | Sí, cancela |
@@ -80,6 +80,7 @@ encadenan con los valores exactos que devolvió el paso anterior (`draftId`, `au
  4. build_audience                  → no envía. Mirar estimatedTotal / exceedsLimit / variableFields
  5. mapear las variables            → qué dato va en cada {{1}}, {{2}}… (ver abajo)
  6. objetivo (solo si lo pidió)     → list_mass_send_objective_options → destino + instrucción
+    ¿es de cobranzas?               → decidilo vos: isCobranza true / false (ver Paso 6b)
  7. decir qué se va a enviar        → una línea: plantilla, personas, bot (costo si es MARKETING; objetivo si hay)
  8. send_mass_send                  → UNA llamada, con `reason`. Sin token ni espera de "sí"
  9. interpretar el resultado        → enviado / programado / no lista / duplicado / error (ver abajo)
@@ -157,13 +158,27 @@ mande el cupón de pago", "que los atienda el agente de ventas"), el envío llev
 Procedimiento en "Objetivo del envío". Si no lo pidió, no lo agregues por tu cuenta ni frenes el
 envío para ofrecerlo.
 
+### Paso 6b — ¿es de cobranzas? (`isCobranza`)
+
+`send_mass_send` y `prepare_mass_send` piden `isCobranza` (true o false). **Decidilo vos**, sin
+preguntarle a la persona: es `true` si el envío es de cobranzas (recordatorio de pago, cuota o cupón
+vencido, débito rechazado, deuda, aviso para regularizar un pago) y `false` si no (promociones,
+renovaciones, novedades). Mirá el texto de la plantilla, el nombre de la campaña, las etiquetas y lo
+que pidió la persona. Con `true` el envío aparece en la pantalla de Cobranzas de su panel, junto con
+los de rechazos. Preguntá solo si de verdad es ambiguo (por ejemplo, una renovación que además avisa
+una cuota atrasada). La respuesta trae `isCobranza` y, si es `true`, `cobranzaNotice`: mencionáselo a
+la persona en una línea ("va a quedar en la pantalla de Cobranzas"). No lo corrijas reenviando: otro
+valor crea otra campaña.
+
+**Si la tool no tiene el campo `isCobranza`**, el servidor todavía no lo admite: no lo pases.
+
 ### Pasos 7 y 8 — avisar y enviar
 
 Escribí al usuario, en el mismo mensaje y sin ids, tokens ni nombres de tools: qué plantilla (por su
 nombre), desde qué bot, a cuántas personas, el aviso de costo si corresponde y, si hay objetivo, qué
 va a hacer el asistente cuando respondan ("cuando contesten, el asistente les manda el cupón de
 pago"). Inmediatamente después llamá `send_mass_send` con los valores exactos de `build_audience`,
-la plantilla, el mapeo, el `reason` y, si el usuario lo pidió, `campaignName`, `labels` (etiquetas
+la plantilla, el mapeo, `isCobranza`, el `reason` y, si el usuario lo pidió, `campaignName`, `labels` (etiquetas
 que se aplican a quienes reciben el envío), `scheduledAt` (fecha y hora ISO con zona para
 programarlo; ver "Programar un envío") u `objective` (ver "Objetivo del envío"). **No esperes un
 "sí".**
