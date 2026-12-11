@@ -134,6 +134,7 @@ o escribir a soporte de Sherpa); (4) sin culpar al usuario ni alarmarlo.
 | Mejoras: la medición dice que empeoró (`worsened`) → solo sugerir volver atrás, nunca restaurar | "Desde que se publicó, ese flujo anda un poco peor que antes. Si querés, volvé a la versión anterior desde el Historial de versiones del asistente en tu panel de Sherpa; yo no lo cambio por mi cuenta." |
 | Mejoras: descartada | "Listo, la descarté. No cambió nada en tu asistente." |
 | Mejoras: la mejora cambió o la procesó otra persona (409 / token rechazado) → releer y reconfirmar | "Esa mejora cambió mientras la veíamos (tu asistente no se tocó). Te la muestro de nuevo como quedó y lo confirmás." |
+| Contenido en un menú con opciones: el usuario pide poner un texto o una instrucción en un menú que tiene submenús, o ya hay uno cargado ahí → nunca escribirlo en ese menú; proponer una opción hoja (flow-editing.md §4b) | "Ese menú abre otras opciones, así que el asistente nunca contesta con un texto propio de ese menú: siempre elige una de sus opciones. Para que lo use, te propongo sumar una opción «Consulta general» dentro de ese menú con este texto (o agregarlo a las opciones donde aplica). ¿Lo armo así?" |
 
 Esta tabla es la fuente única: cuando un paso del workflow o de las referencias diga "avisá al
 usuario", volvé acá en vez de improvisar el texto.
@@ -378,7 +379,11 @@ humana son obligatorios: uno **antes de crear/editar un borrador**, otro **antes
  7. get_bot_flows                   → leer los flujos vivos para saber qué keys/estructura editar
  8. create_flow_draft               → crear/obtener el borrador (idempotente); guardar el draftId
  9. update_flow_subflow / update_flow_questions / update_flow_copies
-                                     → aplicar los cambios EXACTOS aprobados, nada de más
+                                     → aplicar los cambios EXACTOS aprobados, nada de más.
+                                       Textos, instrucciones y preguntas van SOLO en menús hoja
+                                       (sin submenús): el asistente nunca contesta desde un menú
+                                       padre y ese texto queda sin efecto. Nunca uses la key de un
+                                       padre en copies/questions (flow-editing.md §4b).
 10. preview_flow_draft              → obtener el diff vs producción
 11. MOSTRAR el diff del preview VERBATIM → no parafrasear; si no hay diff/resumen, PARAR
 12. publish_flow_draft  (SIN token) → paso 1: NO publica; devuelve un resumen de cambios + una
@@ -449,7 +454,8 @@ usuario" — nunca el código ni el nombre del sistema.
   pedir un análisis nuevo, y los casos que frenan (plan Elite, tope diario, borrador abierto, prueba
   que no pasó).
 - `reference/flow-editing.md` — schemas + ejemplos de llamada de cada tool de escritura/preview/
-  publish, semántica de `flowPath`, el procedimiento de error/concurrencia en detalle, la voz y tono
+  publish, semántica de `flowPath`, dónde va el contenido (solo en menús hoja, §4b), el
+  procedimiento de error/concurrencia en detalle, la voz y tono
   y la configuración del Agente de ventas por ramo (modo, aseguradoras, etiquetas, colaboradores,
   reglas de negocio, datos adicionales e instrucciones).
 - `reference/mcp-connection.md` — prerequisito mínimo para tener el MCP de Sherpa conectado.

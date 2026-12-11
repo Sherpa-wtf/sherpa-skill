@@ -66,6 +66,9 @@ Leé los resúmenes buscando patrones, no casos sueltos:
   Suele ser un menú confuso, una pregunta poco clara o una opción que falta.
 - **Malentendidos repetidos:** el bot responde lo equivocado porque falta un `menuKeyword` o un
   copy es ambiguo.
+- **Contenido muerto en un menú padre:** si `get_bot_flows` muestra copies o questions bajo la key
+  de un menú con submenús, el asistente nunca los usa. Suele verse como preguntas de más ("¿qué
+  necesitás hacer?") ante una consulta que ese texto sí cubría. Recomendá pasarlo a una hoja.
 - **Preguntas frecuentes que el bot no maneja:** una necesidad recurrente sin flujo → oportunidad
   de un subflujo o pregunta nueva.
 - **Fricción en flujos de alto valor** (cotización, siniestros): pasos de más, copies poco claros,
@@ -80,7 +83,10 @@ Leé los resúmenes buscando patrones, no casos sueltos:
 
 Por cada hallazgo, escribí una recomendación que el humano pueda aprobar, mapeada a una edición
 concreta:
-- Qué flujo/subflujo (`flowPath` o `flowKey`) — confirmar contra `get_bot_flows`.
+- Qué flujo/subflujo (`flowPath` o `flowKey`) — confirmar contra `get_bot_flows`. Si la
+  recomendación agrega o cambia un texto, una instrucción o una pregunta, el destino tiene que ser
+  un menú hoja (sin submenús). Si la info es para todo un menú con opciones, proponé una opción hoja
+  nueva ("Consulta general") en vez de escribirla en el menú padre (flow-editing.md §4b).
 - Qué cambia: reformular un copy (`update_flow_copies`), cambiar una pregunta
   (`update_flow_questions`), o cambiar la estructura/keywords de un subflujo
   (`update_flow_subflow`).
