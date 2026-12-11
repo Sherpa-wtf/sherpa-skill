@@ -1,6 +1,6 @@
 {
   "name": "sherpa-bot-optimizer",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Analiza las conversaciones y las métricas de un bot de Sherpa y mejora sus flujos, su voz y tono y la configuración de su Agente de ventas por ramo, etiqueta conversaciones del CRM, deja notas internas, cambia prioridad y estado, edita las Notas IA de los contactos, manda envíos masivos con plantilla, analiza procesos del CRM y propone automatizaciones (borradores pausados que se activan solo por decisión del usuario) y trabaja las tareas del tablero y revisa las mejoras sugeridas del plan Elite (acepta a borrador, edita y descarta; publica solo con tu sí explícito), de forma segura (gates humanos, fail-closed) vía el MCP de Sherpa.",
   "author": {
     "name": "Sherpa",
