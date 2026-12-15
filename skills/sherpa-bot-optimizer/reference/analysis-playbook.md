@@ -69,6 +69,11 @@ Leé los resúmenes buscando patrones, no casos sueltos:
 - **Contenido muerto en un menú padre:** si `get_bot_flows` muestra copies o questions bajo la key
   de un menú con submenús, el asistente nunca los usa. Suele verse como preguntas de más ("¿qué
   necesitás hacer?") ante una consulta que ese texto sí cubría. Recomendá pasarlo a una hoja.
+- **Menús guiados que no guían:** en `get_bot_flows`, un menú guiado (key con `guiado`) sin
+  preguntas manda al cliente directo a una persona; uno con más de 10 preguntas o con preguntas de
+  más de 500 caracteres (párrafos de instrucciones) hace el trámite largo y confuso. Desde el MCP ya
+  no se pueden guardar así, pero los que ya estaban siguen en vivo. Recomendá rearmarlos según
+  flow-editing.md §4c.
 - **Preguntas frecuentes que el bot no maneja:** una necesidad recurrente sin flujo → oportunidad
   de un subflujo o pregunta nueva.
 - **Fricción en flujos de alto valor** (cotización, siniestros): pasos de más, copies poco claros,

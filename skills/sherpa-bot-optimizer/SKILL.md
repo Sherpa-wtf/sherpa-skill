@@ -135,6 +135,7 @@ o escribir a soporte de Sherpa); (4) sin culpar al usuario ni alarmarlo.
 | Mejoras: descartada | "Listo, la descarté. No cambió nada en tu asistente." |
 | Mejoras: la mejora cambió o la procesó otra persona (409 / token rechazado) → releer y reconfirmar | "Esa mejora cambió mientras la veíamos (tu asistente no se tocó). Te la muestro de nuevo como quedó y lo confirmás." |
 | Contenido en un menú con opciones: el usuario pide poner un texto o una instrucción en un menú que tiene submenús, o ya hay uno cargado ahí → nunca escribirlo en ese menú; proponer una opción hoja (flow-editing.md §4b) | "Ese menú abre otras opciones, así que el asistente nunca contesta con un texto propio de ese menú: siempre elige una de sus opciones. Para que lo use, te propongo sumar una opción «Consulta general» dentro de ese menú con este texto (o agregarlo a las opciones donde aplica). ¿Lo armo así?" |
+| Menú guiado: sin preguntas, con más de 10, con preguntas largas o con instrucciones mezcladas (al crearlo, al editarlo o al encontrarlo al revisar el bot) → armarlo según flow-editing.md §4c y mostrar cómo queda | "Esa opción le pide los datos al cliente de a poco, así que funciona mejor con preguntas cortas, una por dato, y con las aclaraciones para el asistente entre paréntesis. Te propongo dejarla así: [preguntas]. ¿La armo así?" |
 
 Esta tabla es la fuente única: cuando un paso del workflow o de las referencias diga "avisá al
 usuario", volvé acá en vez de improvisar el texto.
