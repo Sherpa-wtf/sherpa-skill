@@ -57,9 +57,32 @@ update_flow_subflow({
 })
 ```
 
-### `update_flow_questions`  — input: `{ draftId: string, flowKey: string, questions: object }`
-Reemplaza las preguntas de un flujo guiado. `flowKey` es la key del flujo; `questions` es el set
-nuevo. `flowKey` tiene que ser un menú hoja (ver §4b).
+### `update_flow_questions`  — input: `{ draftId: string, flowKey: string, questions: { withFiles?: boolean, options: string[] } }`
+Reemplaza las preguntas de un menú guiado. `flowKey` es la key del flujo; `questions.options` es la
+lista de preguntas al cliente, una por elemento, y `withFiles` dice si en ese trámite el cliente
+puede mandar archivos. `flowKey` tiene que ser un menú hoja (ver §4b). Cómo escribirlas: §4c.
+
+En un menú guiado (key con `guiado`) el servidor rechaza sin guardar nada si hay 0 preguntas, más
+de 10, o alguna de más de 500 caracteres, y la respuesta dice qué corregir. Si guarda pero hay más
+de 7 preguntas o alguna de más de 250 caracteres, la respuesta trae `avisos`: mostráselos al
+usuario y proponé la versión corta.
+
+```
+update_flow_questions({
+  draftId: "<draftId>",
+  flowKey: "siniestroGuiadoAutomotor",
+  questions: {
+    withFiles: true,
+    options: [
+      "¿Cuál es la patente del vehículo?",
+      "¿Qué día y a qué hora fue el siniestro?",
+      "¿Dónde pasó? (calle y altura, o ruta y kilómetro)",
+      "¿Hubo otro vehículo involucrado? (si sí, pedí patente y aseguradora del otro)",
+      "¿Tenés fotos de los daños? (si no las tiene ahora, puede mandarlas después)"
+    ]
+  }
+})
+```
 
 ### `update_flow_copies`  — input: `{ draftId: string, copies: object }`
 Reemplaza los copies (textos de respuesta) del borrador. `copies` es el objeto de copies nuevo.
@@ -166,6 +189,48 @@ Reglas:
 Al usuario explicáselo sin términos técnicos: "ese menú abre otras opciones, así que el asistente
 nunca contesta con un texto propio de ese menú; para que lo use, lo pongo en una opción". Usá la
 fila "Contenido en un menú con opciones" de la tabla "Voz hacia el usuario" (SKILL.md).
+
+## 4c. Cómo armar un menú guiado
+
+Un menú guiado es un trámite: el asistente le va pidiendo datos al cliente, de a poco y con su
+propio tono (hasta 3 preguntas por mensaje), y al terminar arma el pedido para el equipo. Las
+`questions.options` son esa lista de datos. Los topes salen de medir los menús guiados reales de
+todos los brokers (dic-2026): la mitad tiene 3 preguntas o menos, el 95% tiene 7 o menos, y la
+mitad de las preguntas tiene menos de 100 caracteres.
+
+Reglas:
+1. **Un menú guiado siempre tiene preguntas.** Sin preguntas, el asistente manda al cliente directo
+   a una persona. Si la opción solo da información, armala como menú informativo; si es para hablar
+   con alguien, usá la derivación a un agente.
+2. **Entre 1 y 10 preguntas, idealmente 7 o menos.** Juntá los datos que van juntos ("Nombre
+   completo y DNI") y, si el trámite es largo, separalo en dos opciones (por ejemplo "Denunciar
+   siniestro" y "Mandar documentación del siniestro").
+3. **Cada pregunta pide un dato, clara y directa.** Una frase, idealmente menos de 250 caracteres.
+   Con más de 500 no se guarda.
+4. **Las instrucciones para el asistente van cortas y entre paréntesis, al final de la pregunta a
+   la que aplican:** un formato, un ejemplo, cuándo saltearla, qué hacer si no lo sabe. Nada de
+   párrafos de instrucciones sueltos ni mezclados con lo que se le pregunta al cliente.
+5. **No repitas lo que el asistente ya hace solo:** adapta el tono, no vuelve a pedir un
+   dato que el cliente ya dio y usa los datos que ya tiene del contacto. No hace falta escribir
+   "sé amable", "no repitas preguntas" ni "agradecé al final".
+6. **La información que no es una pregunta va en otro lado:** coberturas, requisitos, plazos o
+   direcciones van en un menú informativo, no metidos en las preguntas.
+
+Mal (una sola pregunta con todo adentro, más de 500 caracteres):
+> "Necesitamos que nos indiques todos los datos del siniestro para poder hacer la denuncia ante la
+> compañía. Es importante que seas lo más claro posible. Pedile la patente, la fecha, la hora, el
+> lugar exacto con calle y altura, si hubo terceros y en ese caso los datos del tercero (nombre,
+> DNI, patente, aseguradora y número de póliza), si hubo lesionados, si intervino la policía, y que
+> mande fotos del auto desde los cuatro lados, del registro y de la cédula. Si el cliente no tiene
+> todo, decile que igual lo puede mandar después. Sé amable y no repitas preguntas..."
+
+Bien: el ejemplo de `update_flow_questions` de arriba. Cinco preguntas cortas, cada una con su
+indicación entre paréntesis donde hace falta.
+
+Al revisar un bot (analysis-playbook.md, "Qué buscar"), un menú guiado sin preguntas, con más de
+10 o con preguntas de más de 500 caracteres es un hallazgo. Mostrale al usuario cómo quedaría
+siguiendo estas reglas (paso 6, GATE 1). Al usuario explicáselo con la fila "Menú guiado" de la
+tabla "Voz hacia el usuario" (SKILL.md).
 
 ---
 
