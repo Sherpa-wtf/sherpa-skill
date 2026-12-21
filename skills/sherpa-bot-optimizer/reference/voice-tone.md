@@ -53,7 +53,7 @@ romper otra. No las escribas; usá la alternativa.
 |---|---|---|
 | "Después de derivar, no sigas respondiendo" / "dejá de intervenir" | El asistente **siempre** contesta cuando le toca. Una regla del sistema prohíbe la respuesta vacía y le gana a la voz y tono. Termina repitiendo el mensaje de derivación. | "Si ya informaste la derivación y el cliente vuelve a escribir, contestá en una o dos líneas a lo que dijo, sin repetir la disculpa, la presentación ni la derivación." |
 | "No respondas a quejas / a '?' / a insistencias" en `cuandoNoResponder` | La parte que decide callar responde **siempre** ante una pregunta, un pedido, un dato nuevo, un archivo, una queja, una urgencia, un pedido de hablar con alguien, un saludo suelto, "¿estás?" o "?". La regla del bot solo agrega casos de silencio, no puede quitar estos. Ante la duda, responde. | Usá `cuandoNoResponder` solo para agradecimientos, despedidas, "ok" y emojis sueltos. Para los demás casos, definí **qué** contestar (ver fila anterior). |
-| "No hagas preguntas de aclaración" (para todo el bot) | Cuando el pedido puede ir a varios menús, la conversación general **tiene que** hacer una pregunta para elegir el menú. Esto no se cambia desde la voz y tono. | Mejorá las descripciones de los menús para que el pedido no quede ambiguo (por ejemplo, "este menú no es para renovaciones ni costos de pólizas vigentes"). La regla de no repreguntar sí aplica a los demás momentos. |
+| "No hagas preguntas de aclaración" (para todo el bot) | Cuando el pedido puede ir a varios menús, la conversación general **tiene que** hacer una pregunta para elegir el menú. Esto no se cambia desde la voz y tono. | No lo prometas. Las descripciones de los menús las genera Andes al publicar y no se editan, así que esa pregunta tampoco se evita desde la configuración. La regla de no repreguntar sí aplica a los demás momentos. |
 | "Anunciá que lo derivás" en la conversación general | La conversación general tiene prohibido anunciar derivaciones: eso lo hace la derivación. | Poné el texto de derivación en `hablarConAgente` y `fueraDeHorario`. |
 | "Decí 'te derivo a…'" | El sistema prohíbe esa expresión. | "Dejo tu consulta para que una persona del equipo la retome…" |
 | Un dato duro (teléfono, link, plazo, monto) que no está en los menús ni en la voz y tono | El asistente solo escribe datos que estén en su contexto. | Si el dato tiene que salir, escribilo textual en la sección (por ejemplo, el link de autogestión validado de cada compañía). |
@@ -106,9 +106,10 @@ Una misma regla suele vivir en varias secciones: derivación (`hablarConAgente`,
 
 ## 6. Cuándo la solución no es la voz y tono
 
-- **El asistente pregunta de más antes de derivar o cae en el menú equivocado.** Casi siempre es la
-  descripción de los menús, no el tono: un pedido que encaja en dos menús obliga a preguntar. Ajustá
-  las descripciones con `update_flow_subflow` (ver `flow-editing.md`).
+- **El asistente pregunta de más antes de derivar o cae en el menú equivocado.** Pasa cuando un
+  pedido encaja en dos menús: la conversación general tiene que preguntar para elegir. No es el tono,
+  y las descripciones de los menús tampoco se tocan: las genera Andes al publicar. Decíselo al
+  usuario en lenguaje simple como algo que hoy no se configura.
 - **El asistente no sabe de qué se habló antes** (una plantilla, una nota del asesor): eso viene del
   historial y del CRM, no de la voz y tono. No lo arregles agregando reglas.
 - **Que el asistente no conteste nada en ciertos casos** más allá de agradecimientos y despedidas:
