@@ -207,7 +207,8 @@ usuario", volvé acá en vez de improvisar el texto.
   - Editar flujos: `get_bot_flows`, `create_flow_draft`, `update_flow_subflow`,
     `update_flow_questions`, `update_flow_copies`, `preview_flow_draft`, `publish_flow_draft`.
   - Voz y tono de Andes: `get_voice_tone` (leer), `update_voice_tone` (editar). Solo plan ELITE,
-    salvo 3 keys limitadas (`saludoInicial`/`despedidaFinal`/`fueraDeHorario`). Ver `reference/flow-editing.md`.
+    salvo 3 keys limitadas (`saludoInicial`/`despedidaFinal`/`fueraDeHorario`). Ver `reference/flow-editing.md`
+    §6 y, **antes de redactar cualquier cambio**, `reference/voice-tone.md`.
   - Agente de ventas: `get_sales_agent_config` (lee la configuración ramo por ramo) y
     `update_sales_agent_config` (edita UN ramo del borrador). Son opcionales: si faltan, NO pares la
     skill, solo se cae la edición del Agente de ventas. Ojo: Mercantil Andina como proveedor directo
@@ -459,6 +460,9 @@ usuario" — nunca el código ni el nombre del sistema.
   procedimiento de error/concurrencia en detalle, la voz y tono
   y la configuración del Agente de ventas por ramo (modo, aseguradoras, etiquetas, colaboradores,
   reglas de negocio, datos adicionales e instrucciones).
+- `reference/voice-tone.md` — cómo escribir voz y tono que el asistente pueda cumplir: qué sección
+  llega a qué respuesta, qué reglas del sistema le ganan al texto del bot, el horario sin minutos,
+  patrones de redacción que fallan y el checklist de coherencia entre secciones antes del GATE 1.
 - `reference/mcp-connection.md` — prerequisito mínimo para tener el MCP de Sherpa conectado.
 
 ## Notas de portabilidad
