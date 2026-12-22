@@ -272,25 +272,32 @@ en el borrador, y se aplica al publicar.
    (`draft`/`bot`/`default`). Usalo para ver qué hay hoy y qué keys existen.
 2. **Detectá mejoras** (opcional): a partir del análisis de conversaciones (ver
    analysis-playbook.md) — ej. saludo poco claro, tono frío en casos sensibles, despedida floja.
-3. **GATE 1 (humano):** presentá los cambios de voz/tono propuestos y esperá aprobación, igual que
-   con los flujos.
-4. **Editá** con `update_voice_tone({ draftId, key, prompt })`, una `key` por llamada.
-5. **Publicá** con `publish_flow_draft` (dos pasos, sección 3). Ese publish aplica TODO el
+3. **Antes de redactar, leé `voice-tone.md`**: qué sección llega a qué respuesta, qué reglas del
+   sistema le ganan al texto del bot (por ejemplo, "después de derivar no respondas" no se puede
+   cumplir), por qué las reglas condicionadas al horario fallan y cómo mantener la misma regla igual
+   en todas las secciones donde aparece. Revisá el checklist de su §5 sobre **todas** las secciones,
+   no solo la que te pidieron.
+4. **GATE 1 (humano):** presentá los cambios de voz/tono propuestos y esperá aprobación, igual que
+   con los flujos (formato en `voice-tone.md` §7).
+5. **Editá** con `update_voice_tone({ draftId, key, prompt })`, una `key` por llamada.
+6. **Publicá** con `publish_flow_draft` (dos pasos, sección 3). Ese publish aplica TODO el
    borrador — flujos **y** voz/tono — a producción. No hay un publish de voz/tono aparte.
 
 ### Keys
 Fijas (internas, para llamar a `update_voice_tone`): `saludoInicial`, `despedidaFinal`,
 `fueraDeHorario`, `hablarConAgente`, `identidad`, `casosSensibles`, `preguntaAntesDeCerrar`,
 `cierreGuiadoEnHorario`, `cierrePolizaExitoso`, `cierreCuponExitoso`, `contextoGeneralVozTono`,
-`glosarioConversacionalBase`. Puede haber además keys por etapa del flujo (dinámicas). Ante la duda,
-usá las que devuelve `get_voice_tone`.
+`glosarioConversacionalBase`, `cuandoNoResponder`. Puede haber además keys por etapa del flujo
+(dinámicas). Ante la duda, usá las que devuelve `get_voice_tone`. Qué parte del asistente recibe
+cada una: `voice-tone.md` §1.
 
 **Al usuario nombralas en español legible**, nunca en camelCase — operás con la key, hablás con la
 etiqueta: `saludoInicial` → "saludo de bienvenida"; `despedidaFinal` → "despedida"; `fueraDeHorario`
 → "mensaje fuera de horario"; `hablarConAgente` → "derivar a una persona"; `identidad` → "identidad
 del asistente"; `casosSensibles` → "casos sensibles"; `preguntaAntesDeCerrar` → "pregunta antes de
 cerrar"; los `cierre*` → "cierres" (de conversación, de póliza, de cupón); `contextoGeneralVozTono` →
-"tono general"; `glosarioConversacionalBase` → "glosario base".
+"tono general"; `glosarioConversacionalBase` → "glosario base"; `cuandoNoResponder` → "cuándo no
+responder".
 
 ### Gate por plan (key-aware, server-side)
 - **Cualquier plan** puede editar las 3 keys limitadas: `saludoInicial`, `despedidaFinal`,
