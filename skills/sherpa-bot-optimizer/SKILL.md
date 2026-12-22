@@ -134,8 +134,9 @@ o escribir a soporte de Sherpa); (4) sin culpar al usuario ni alarmarlo.
 | Mejoras: la medición dice que empeoró (`worsened`) → solo sugerir volver atrás, nunca restaurar | "Desde que se publicó, ese flujo anda un poco peor que antes. Si querés, volvé a la versión anterior desde el Historial de versiones del asistente en tu panel de Sherpa; yo no lo cambio por mi cuenta." |
 | Mejoras: descartada | "Listo, la descarté. No cambió nada en tu asistente." |
 | Mejoras: la mejora cambió o la procesó otra persona (409 / token rechazado) → releer y reconfirmar | "Esa mejora cambió mientras la veíamos (tu asistente no se tocó). Te la muestro de nuevo como quedó y lo confirmás." |
-| Contenido en un menú con opciones: el usuario pide poner un texto o una instrucción en un menú que tiene submenús, o ya hay uno cargado ahí → nunca escribirlo en ese menú; proponer una opción hoja (flow-editing.md §4b) | "Ese menú abre otras opciones, así que el asistente nunca contesta con un texto propio de ese menú: siempre elige una de sus opciones. Para que lo use, te propongo sumar una opción «Consulta general» dentro de ese menú con este texto (o agregarlo a las opciones donde aplica). ¿Lo armo así?" |
-| Menú guiado: sin preguntas, con más de 10, con preguntas largas o con instrucciones mezcladas (al crearlo, al editarlo o al encontrarlo al revisar el bot) → armarlo según flow-editing.md §4c y mostrar cómo queda | "Esa opción le pide los datos al cliente de a poco, así que funciona mejor con preguntas cortas, una por dato, y con las aclaraciones para el asistente entre paréntesis. Te propongo dejarla así: [preguntas]. ¿La armo así?" |
+| Contenido en un menú con opciones: el usuario pide poner un texto para el cliente en un menú que tiene submenús, o ya hay uno cargado ahí → nunca escribirlo en ese menú; proponer una opción hoja (flow-editing.md §4b). Si es una instrucción para el asistente, sí va en ese menú, en sus Indicaciones para Andes (§4d) | "Ese menú abre otras opciones, así que el asistente nunca contesta con un texto propio de ese menú: siempre elige una de sus opciones. Para que lo use, te propongo sumar una opción «Consulta general» dentro de ese menú con este texto (o agregarlo a las opciones donde aplica). ¿Lo armo así?" |
+| Menú guiado: sin preguntas, con más de 10, con preguntas largas o con instrucciones mezcladas (al crearlo, al editarlo o al encontrarlo al revisar el bot) → armarlo según flow-editing.md §4c y mostrar cómo queda | "Esa opción le pide los datos al cliente de a poco, así que funciona mejor con preguntas cortas, una por dato, y con lo que vale para todo el menú aparte, en sus Indicaciones para Andes (el cliente no las ve). Te propongo dejarla así: [preguntas] [indicaciones]. ¿La armo así?" |
+| Instrucción para el asistente en un menú: el usuario pide cuándo usarlo o cómo responder ahí, o ya está escrita entre paréntesis en el nombre → va en las Indicaciones para Andes (flow-editing.md §4d) | "Eso lo pongo en las Indicaciones para Andes de ese menú: le dicen al asistente cuándo usarlo y cómo responder, y el cliente no las ve. Quedaría así: [texto]. ¿Lo dejo así?" |
 
 Esta tabla es la fuente única: cuando un paso del workflow o de las referencias diga "avisá al
 usuario", volvé acá en vez de improvisar el texto.
@@ -382,10 +383,12 @@ humana son obligatorios: uno **antes de crear/editar un borrador**, otro **antes
  8. create_flow_draft               → crear/obtener el borrador (idempotente); guardar el draftId
  9. update_flow_subflow / update_flow_questions / update_flow_copies
                                      → aplicar los cambios EXACTOS aprobados, nada de más.
-                                       Textos, instrucciones y preguntas van SOLO en menús hoja
-                                       (sin submenús): el asistente nunca contesta desde un menú
-                                       padre y ese texto queda sin efecto. Nunca uses la key de un
-                                       padre en copies/questions (flow-editing.md §4b).
+                                       Textos y preguntas van SOLO en menús hoja (sin submenús):
+                                       el asistente nunca contesta desde un menú padre y ese texto
+                                       queda sin efecto. Nunca uses la key de un padre en
+                                       copies/questions (flow-editing.md §4b). Las instrucciones
+                                       para el asistente van en las Indicaciones para Andes del
+                                       menú, no en su nombre (§4d).
 10. preview_flow_draft              → obtener el diff vs producción
 11. MOSTRAR el diff del preview VERBATIM → no parafrasear; si no hay diff/resumen, PARAR
 12. publish_flow_draft  (SIN token) → paso 1: NO publica; devuelve un resumen de cambios + una

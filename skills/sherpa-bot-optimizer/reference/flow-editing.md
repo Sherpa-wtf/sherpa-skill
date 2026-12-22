@@ -6,6 +6,8 @@ Tabla de contenidos:
 3. Preview + publish (dos pasos)
 4. Semántica de `flowPath`
 4b. Dónde va el contenido: solo en menús hoja
+4c. Cómo armar un menú guiado
+4d. Indicaciones para Andes de un menú
 5. Procedimiento de error y concurrencia
 6. Editar la voz y tono del asistente
 7. Configurar el Agente de ventas (por ramo)
@@ -29,6 +31,7 @@ Devuelve la lista de bots; usá el `botId` de un bot en las otras tools.
 
 ### `get_bot_flows`  — input: `{ botId: string }`
 Lee los flujos VIVOS (árbol de menús + subflujos anidados): keys, estructura, questions/copies.
+Si un nodo trae `andesInstructions`, son sus Indicaciones para Andes (§4d).
 Leé esto antes de editar para saber a qué `flowPath` / `flowKey` apuntar.
 
 ---
@@ -46,14 +49,18 @@ create_flow_draft({ botId: "692083a7b23ca51bd0bd9e67",
 
 ### `update_flow_subflow`  — input: `{ draftId: string, flowPath: string[], updatedData: object }`
 Edita un nodo de flujo por su `flowPath` (ver §4). `updatedData` es el nuevo contenido del nodo
-(name, menuKeywords, flujos anidados, y según el tipo de flujo: questions/copies/filesPath).
+(name, andesInstructions, menuKeywords, flujos anidados, y según el tipo de flujo:
+questions/copies/filesPath). `andesInstructions` son las Indicaciones para Andes del menú (§4d).
 Acotado: afecta ese subflujo, no todo el bot.
 
 ```
 update_flow_subflow({
   draftId: "<draftId>",
   flowPath: ["siniestroGuiado", "siniestroGuiadoAutomotor"],
-  updatedData: { name: "Siniestro de auto", menuKeywords: ["choque","accidente"], /* ... */ }
+  updatedData: {
+    name: "Siniestro de auto",
+    andesInstructions: "Usalo cuando el cliente tuvo un choque. Pedí todo en un solo mensaje."
+  }
 })
 ```
 
@@ -99,6 +106,8 @@ padre sin avisar, pero ese texto nunca le llega al asistente.
 
 ### `preview_flow_draft`  — input: `{ draftId: string }`
 Devuelve `{ hasChanges, summary, differences }` — el diff entre el borrador y producción.
+Si cambian las Indicaciones para Andes de un menú, `summary` trae una línea con el texto anterior y el
+nuevo; si solo dice cuántos flujos cambiaron, contale vos qué indicaciones escribiste.
 **Mostrá el contenido de `summary` + `differences` al usuario VERBATIM** (paso 11): no parafrasees ni
 omitas qué texto cambia. Presentalo como una lista legible ("esto decía → queda así") — nunca el JSON
 crudo, el `draftId` ni ningún identificador técnico. Si `hasChanges` es false, no hay nada para
@@ -153,7 +162,8 @@ guardan bajo la key del nodo (por ejemplo `copies["customXInformativo_2"]` corre
 
 **El asistente solo contesta desde menús hoja.** Cuando un cliente escribe, el asistente elige una
 hoja y responde con el texto, las instrucciones o las preguntas de esa hoja. De un menú padre solo
-usa el nombre y las palabras clave, como pista para elegir entre sus submenús. Si el mensaje encaja
+usa el nombre, las palabras clave y sus Indicaciones para Andes (§4d), que valen también en sus
+submenús. Si el mensaje encaja
 con el padre y con ninguna hoja en particular, el asistente le pregunta al cliente qué necesita o
 le muestra las opciones. **Nunca contesta con el texto del padre.** Tampoco hay forma de verlo: el
 panel de Sherpa no muestra ni deja editar el texto de un menú que tiene submenús. Lo que se escribe
@@ -167,15 +177,16 @@ necesitaba el cliente, listó los submenús y terminó derivando a una persona.
 Reglas:
 1. **Nunca escribas contenido en un menú padre.** No uses la key de un padre en `update_flow_copies`
    ni en `update_flow_questions`. Tampoco pongas copies, questions ni filesPath del padre en el
-   `updatedData` de `update_flow_subflow`. En un padre editá solo el nombre, las palabras clave y la
-   lista de submenús.
-2. **Toda instrucción o información va en una hoja.** Si el contenido aplica a todo el menú (una
+   `updatedData` de `update_flow_subflow`. En un padre editá solo el nombre, las palabras clave, las
+   Indicaciones para Andes y la lista de submenús.
+2. **Todo texto o información para el cliente va en una hoja.** Si aplica a todo el menú (una
    consulta genérica, datos comunes a todas las opciones), elegí una de estas dos formas:
    - Creá un submenú hoja propio, por ejemplo "Consulta general" o "Información general", con ese
      texto y palabras clave genéricas.
    - Repetí la parte que haga falta en cada hoja que la necesite.
-   Las instrucciones para el asistente que suelen ir entre paréntesis ("usar cuando…", "si ya
-   indicó X, no volver a preguntarlo") también van en la hoja donde aplican.
+   Las instrucciones para el asistente ("usar cuando…", "si ya indicó X, no volver a preguntarlo")
+   van en las Indicaciones para Andes del menú donde aplican (§4d). Ahí sí se pueden poner en un
+   padre: valen para todos sus submenús.
 3. **Si vas a agregarle submenús a una hoja que ya tiene contenido,** pasá ese texto o esas
    preguntas a un submenú hoja en el mismo cambio, y sacáselos al nodo que pasa a ser padre. Si no,
    ese contenido deja de usarse el día que se publica.
@@ -207,9 +218,10 @@ Reglas:
    siniestro" y "Mandar documentación del siniestro").
 3. **Cada pregunta pide un dato, clara y directa.** Una frase, idealmente menos de 250 caracteres.
    Con más de 500 no se guarda.
-4. **Las instrucciones para el asistente van cortas y entre paréntesis, al final de la pregunta a
-   la que aplican:** un formato, un ejemplo, cuándo saltearla, qué hacer si no lo sabe. Nada de
-   párrafos de instrucciones sueltos ni mezclados con lo que se le pregunta al cliente.
+4. **Las instrucciones sobre una pregunta puntual van cortas y entre paréntesis, al final de esa
+   pregunta:** un formato, un ejemplo, cuándo saltearla, qué hacer si no lo sabe. Las que valen para
+   todo el menú (cuándo usarlo, pedir todo junto, cómo cerrar) van en sus Indicaciones para Andes
+   (§4d). Nada de párrafos de instrucciones mezclados con lo que se le pregunta al cliente.
 5. **No repitas lo que el asistente ya hace solo:** adapta el tono, no vuelve a pedir un
    dato que el cliente ya dio y usa los datos que ya tiene del contacto. No hace falta escribir
    "sé amable", "no repitas preguntas" ni "agradecé al final".
@@ -231,6 +243,50 @@ Al revisar un bot (analysis-playbook.md, "Qué buscar"), un menú guiado sin pre
 10 o con preguntas de más de 500 caracteres es un hallazgo. Mostrale al usuario cómo quedaría
 siguiendo estas reglas (paso 6, GATE 1). Al usuario explicáselo con la fila "Menú guiado" de la
 tabla "Voz hacia el usuario" (SKILL.md).
+
+## 4d. Indicaciones para Andes de un menú
+
+Cada menú tiene un campo aparte para decirle al asistente **cuándo usarlo y cómo responder**: es
+`andesInstructions` en el nodo, y en el panel se llama "Indicaciones para Andes". El cliente nunca
+las ve. Sirve en menús guiados e informativos.
+
+```
+update_flow_subflow({
+  draftId: "<draftId>",
+  flowPath: ["siniestroGuiado", "siniestroGuiadoAutomotor"],
+  updatedData: {
+    andesInstructions: "Usalo cuando el cliente tuvo un choque. Pedí todo en un solo mensaje."
+  }
+})
+```
+
+Reglas:
+1. **Nunca pongas instrucciones entre paréntesis en el nombre del menú.** Era la forma vieja. El
+   nombre lleva solo lo que ve el cliente; una sigla ("Accidentes Personales (AP)") puede quedar.
+2. **Dónde va cada cosa:**
+
+   | Qué querés decirle al asistente | Dónde va |
+   |---|---|
+   | Cuándo usar el menú, pedir todo junto, qué avisar al terminar | Indicaciones para Andes del menú |
+   | Aclaración de una sola pregunta (formato, ejemplo, cuándo saltearla) | Entre paréntesis, al final de esa pregunta (§4c) |
+   | Texto o datos para el cliente (coberturas, horarios, requisitos) | El texto de un menú informativo |
+   | Algo que vale para todo el asistente | Voz y tono (§6) |
+
+3. **Se heredan.** Las de un menú padre valen también en sus submenús: poné lo general arriba y solo
+   lo propio en cada submenú, sin repetirlo.
+4. **El valor que mandás reemplaza al anterior.** Leé antes lo que hay (en el borrador, si ya
+   editaste) y mandá el texto completo. Con `""` se borran. Si no mandás el campo, quedan como están.
+5. **Cortas y concretas:** una o dos frases. No repitas lo que el asistente ya hace solo (§4c,
+   regla 5).
+6. **Dónde no alcanzan:** en póliza y cupón predeterminados solo ayudan a elegir el menú; cómo pedir
+   esos datos va en voz y tono (§6). Para cotizar con el Agente de ventas, las instrucciones van por
+   ramo (§7). En los asistentes en modo Flujos no tienen efecto.
+7. **Si encontrás un nombre con instrucciones entre paréntesis,** proponé pasarlas al campo en un solo
+   cambio: `name` limpio y `andesInstructions` con ese texto, sumado al que ya hubiera. El asistente
+   las entiende igual, así que no es urgente: es para que el nombre quede prolijo en el panel.
+
+Al usuario nombralas como "Indicaciones para Andes", que es como las ve en el panel; nunca digas
+`andesInstructions`.
 
 ---
 

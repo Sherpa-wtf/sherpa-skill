@@ -74,6 +74,8 @@ Leé los resúmenes buscando patrones, no casos sueltos:
   más de 500 caracteres (párrafos de instrucciones) hace el trámite largo y confuso. Desde el MCP ya
   no se pueden guardar así, pero los que ya estaban siguen en vivo. Recomendá rearmarlos según
   flow-editing.md §4c.
+- **Instrucciones en el nombre del menú:** un nombre como "Choque (pedir todo junto)" usa la forma
+  vieja. Recomendá pasarlas a las Indicaciones para Andes de ese menú (flow-editing.md §4d).
 - **Preguntas frecuentes que el bot no maneja:** una necesidad recurrente sin flujo → oportunidad
   de un subflujo o pregunta nueva.
 - **Fricción en flujos de alto valor** (cotización, siniestros): pasos de más, copies poco claros,
@@ -89,12 +91,13 @@ Leé los resúmenes buscando patrones, no casos sueltos:
 Por cada hallazgo, escribí una recomendación que el humano pueda aprobar, mapeada a una edición
 concreta:
 - Qué flujo/subflujo (`flowPath` o `flowKey`) — confirmar contra `get_bot_flows`. Si la
-  recomendación agrega o cambia un texto, una instrucción o una pregunta, el destino tiene que ser
-  un menú hoja (sin submenús). Si la info es para todo un menú con opciones, proponé una opción hoja
-  nueva ("Consulta general") en vez de escribirla en el menú padre (flow-editing.md §4b).
+  recomendación agrega o cambia un texto o una pregunta, el destino tiene que ser un menú hoja (sin
+  submenús). Una instrucción para el asistente va en las Indicaciones para Andes del menú donde
+  aplica, sea hoja o padre (flow-editing.md §4d). Si la info es para todo un menú con opciones,
+  proponé una opción hoja nueva ("Consulta general") en vez de escribirla en el menú padre (flow-editing.md §4b).
 - Qué cambia: reformular un copy (`update_flow_copies`), cambiar una pregunta
-  (`update_flow_questions`), o cambiar la estructura/keywords de un subflujo
-  (`update_flow_subflow`).
+  (`update_flow_questions`), o cambiar la estructura, las keywords o las Indicaciones
+  para Andes de un subflujo (`update_flow_subflow`).
 - Por qué, citando el patrón (ej. "12 de 40 contactos esta semana abandonaron en el paso de
   cotización de auto").
 
