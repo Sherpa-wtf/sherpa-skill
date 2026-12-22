@@ -1,0 +1,24 @@
+# Falla si el encabezado de SKILL.md no se puede leer. Con el encabezado roto, el MCP de Sherpa sirve
+# una copia vieja sin avisar: pasó del 8 al 22-dic-2026.
+name: Chequeo de la skill
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-skill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Misma librería que usa el MCP para leer el encabezado.
+      - run: npm install --no-save --no-package-lock --ignore-scripts js-yaml@4.3.2
+      - run: node .github/scripts/check-skill.cjs
