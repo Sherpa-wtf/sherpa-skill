@@ -64,8 +64,8 @@ y cara. Listá conversaciones primero (paginado); traé los mensajes crudos
 Leé los resúmenes buscando patrones, no casos sueltos:
 - **Callejones sin salida / abandonos:** ¿dónde dejan de responder los contactos o se repiten?
   Suele ser un menú confuso, una pregunta poco clara o una opción que falta.
-- **Malentendidos repetidos:** el bot responde lo equivocado porque falta un `menuKeyword` o un
-  copy es ambiguo.
+- **Malentendidos repetidos:** el bot responde lo equivocado porque el nombre o las
+  Indicaciones para Andes de un menú no dicen cuándo usarlo, o porque un copy es ambiguo.
 - **Contenido muerto en un menú padre:** si `get_bot_flows` muestra copies o questions bajo la key
   de un menú con submenús, el asistente nunca los usa. Suele verse como preguntas de más ("¿qué
   necesitás hacer?") ante una consulta que ese texto sí cubría. Recomendá pasarlo a una hoja.
@@ -96,7 +96,7 @@ concreta:
   aplica, sea hoja o padre (flow-editing.md §4d). Si la info es para todo un menú con opciones,
   proponé una opción hoja nueva ("Consulta general") en vez de escribirla en el menú padre (flow-editing.md §4b).
 - Qué cambia: reformular un copy (`update_flow_copies`), cambiar una pregunta
-  (`update_flow_questions`), o cambiar la estructura, las keywords o las Indicaciones
+  (`update_flow_questions`), o cambiar la estructura, el nombre o las Indicaciones
   para Andes de un subflujo (`update_flow_subflow`).
 - Por qué, citando el patrón (ej. "12 de 40 contactos esta semana abandonaron en el paso de
   cotización de auto").
@@ -104,8 +104,8 @@ concreta:
 Presentá esto como una lista numerada en el paso 6. Después GATE 1: pedile al humano que apruebe el
 set exacto antes de crear o editar cualquier borrador. No metas cambios que el humano no aprobó.
 
-Al presentárselo al usuario, hablá en lenguaje de negocio, no técnico: "la palabra clave del menú"
-en vez de `menuKeyword`, "el texto de respuesta" en vez de `copy`, "una rama del menú" en vez de
+Al presentárselo al usuario, hablá en lenguaje de negocio, no técnico: "las indicaciones del menú"
+en vez de `andesInstructions`, "el texto de respuesta" en vez de `copy`, "una rama del menú" en vez de
 `subflujo`. El usuario aprueba el **qué** y el **porqué** del cambio, no la mecánica interna
 (`flowPath`, `flowKey`, nombres de tools).
 

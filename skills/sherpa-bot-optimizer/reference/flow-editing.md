@@ -49,9 +49,13 @@ create_flow_draft({ botId: "692083a7b23ca51bd0bd9e67",
 
 ### `update_flow_subflow`  — input: `{ draftId: string, flowPath: string[], updatedData: object }`
 Edita un nodo de flujo por su `flowPath` (ver §4). `updatedData` es el nuevo contenido del nodo
-(name, andesInstructions, menuKeywords, flujos anidados, y según el tipo de flujo:
+(name, andesInstructions, flujos anidados, y según el tipo de flujo:
 questions/copies/filesPath). `andesInstructions` son las Indicaciones para Andes del menú (§4d).
 Acotado: afecta ese subflujo, no todo el bot.
+
+**Las palabras clave de los menús (`menuKeywords`) están en desuso.** Andes elige el menú por su
+nombre, su contenido y sus Indicaciones para Andes. No las propongas, no las mandes y no las cuentes
+como hallazgo. Si el bot no elige el menú correcto, corregí el nombre o las Indicaciones (§4d).
 
 ```
 update_flow_subflow({
@@ -162,8 +166,7 @@ guardan bajo la key del nodo (por ejemplo `copies["customXInformativo_2"]` corre
 
 **El asistente solo contesta desde menús hoja.** Cuando un cliente escribe, el asistente elige una
 hoja y responde con el texto, las instrucciones o las preguntas de esa hoja. De un menú padre solo
-usa el nombre, las palabras clave y sus Indicaciones para Andes (§4d), que valen también en sus
-submenús. Si el mensaje encaja
+usa el nombre y sus Indicaciones para Andes (§4d), que valen también en sus submenús. Si el mensaje encaja
 con el padre y con ninguna hoja en particular, el asistente le pregunta al cliente qué necesita o
 le muestra las opciones. **Nunca contesta con el texto del padre.** Tampoco hay forma de verlo: el
 panel de Sherpa no muestra ni deja editar el texto de un menú que tiene submenús. Lo que se escribe
@@ -177,12 +180,12 @@ necesitaba el cliente, listó los submenús y terminó derivando a una persona.
 Reglas:
 1. **Nunca escribas contenido en un menú padre.** No uses la key de un padre en `update_flow_copies`
    ni en `update_flow_questions`. Tampoco pongas copies, questions ni filesPath del padre en el
-   `updatedData` de `update_flow_subflow`. En un padre editá solo el nombre, las palabras clave, las
+   `updatedData` de `update_flow_subflow`. En un padre editá solo el nombre, las
    Indicaciones para Andes y la lista de submenús.
 2. **Todo texto o información para el cliente va en una hoja.** Si aplica a todo el menú (una
    consulta genérica, datos comunes a todas las opciones), elegí una de estas dos formas:
    - Creá un submenú hoja propio, por ejemplo "Consulta general" o "Información general", con ese
-     texto y palabras clave genéricas.
+     texto.
    - Repetí la parte que haga falta en cada hoja que la necesite.
    Las instrucciones para el asistente ("usar cuando…", "si ya indicó X, no volver a preguntarlo")
    van en las Indicaciones para Andes del menú donde aplican (§4d). Ahí sí se pueden poner en un
